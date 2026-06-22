@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFEGUARD AI - Industrial Safety Intelligence</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-size/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body class="dark-theme">
+  <!-- Emergency Fullscreen Siren SOS overlay -->
+  <div id="sosOverlay" class="sos-overlay hidden">
+    <div class="sos-content">
+      <div class="sos-beacon"></div>
+      <h1 class="sos-title">EMERGENCY SOS SIGNAL</h1>
+      <p class="sos-subtitle">Evacuation Ordered for: <span id="sosZoneDisplay">All Factory Zones</span></p>
+      <div class="sos-countdown">Time Elapsed: <span id="sosTimer">00:00</span></div>
+      <div class="sos-instructions">
+        <h3>IMMEDIATE ACTIONS REQUIRED:</h3>
+        <ul>
+          <li><i class="fa-solid fa-person-running"></i> Proceed to the nearest green emergency exit route immediately.</li>
+          <li><i class="fa-solid fa-mask-face"></i> Put on emergency breathing apparatus if in a gas leak zone.</li>
+          <li><i class="fa-solid fa-users"></i> Muster at Assembly Point Alpha (North Field Parking Lot).</li>
+          <li><i class="fa-solid fa-hand-holding-hand"></i> Do not return to retrieve personal belongings.</li>
+        </ul>
+      </div>
+      <button id="cancelSosBtn" class="btn btn-secondary-neon"><i class="fa-solid fa-power-off"></i> Cancel SOS Siren</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="pulse-ring"></span>
+        </div>
+        <div class="logo-text">
+          <h2>SAFEGUARD</h2>
+          <span>AI SAFETY COPILOT</span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="home">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Overview</span>
+          </li>
+          <li class="nav-item" data-target="cctv">
+            <i class="fa-solid fa-video"></i>
+            <span>CCTV Live Feed</span>
+          </li>
+          <li class="nav-item" data-target="twin">
+            <i class="fa-solid fa-cubes"></i>
+            <span>Factory Digital Twin</span>
+          </li>
+          <li class="nav-item" data-target="iot">
+            <i class="fa-solid fa-microchip"></i>
+            <span>IoT Sensors Matrix</span>
+          </li>
+          <li class="nav-item" data-target="wearables">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Wearable Health</span>
+          </li>
+          <li class="nav-item" data-target="incident">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Incident Report</span>
+          </li>
+          <li class="nav-item" data-target="copilot">
+            <i class="fa-solid fa-robot"></i>
+            <span>Safety Copilot AI</span>
+          </li>
+          <li class="nav-item" data-target="analytics">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Risk Analytics</span>
+          </li>
+          <li class="nav-item" data-target="training">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Training Portal</span>
+          </li>
+          <li class="nav-item" data-target="emergency">
+            <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+            <span class="text-danger font-semibold">Emergency Hub</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="profile-avatar"><i class="fa-solid fa-user-shield"></i></div>
+          <div class="profile-info">
+            <p class="profile-name">Safety Supervisor</p>
+            <p class="profile-role">Admin Account</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-content">
+      <!-- Top Header Stats -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1 id="pageTitle">Safety Overview</h1>
+          <p id="pageSubtitle" class="text-muted">Real-time Zero-Harm operational intelligence</p>
+        </div>
+
+        <div class="global-telemetry">
+          <!-- Safety Index Card -->
+          <div class="telemetry-card">
+            <span class="telemetry-label">Zero-Harm Index</span>
+            <div class="telemetry-value-container">
+              <span id="zeroHarmIndex" class="telemetry-value text-success font-orbitron">98.4%</span>
+              <i class="fa-solid fa-arrow-trend-up text-success"></i>
+            </div>
+            <div class="progress-bar-container">
+              <div id="zeroHarmBar" class="progress-bar bg-success" style="width: 98.4%"></div>
+            </div>
+          </div>
+
+          <!-- Active Workers Card -->
+          <div class="telemetry-card">
+            <span class="telemetry-label">Active Force</span>
+            <div class="telemetry-value-container">
+              <span id="activeWorkers" class="telemetry-value font-orbitron">54</span>
+              <span class="telemetry-unit">Workers</span>
+            </div>
+            <span class="telemetry-subtext"><i class="fa-solid fa-location-dot"></i> 4 Zones Active</span>
+          </div>
+
+          <!-- Threats Level Card -->
+          <div class="telemetry-card pointer" id="threatCard">
+            <span class="telemetry-label">System State</span>
+            <div class="telemetry-value-container">
+              <span id="systemThreatLevel" class="threat-badge bg-success-glow">SAFE</span>
+            </div>
+            <span class="telemetry-subtext" id="activeAlertCount">0 Unresolved Incidents</span>
+          </div>
+
+          <!-- Quick SOS Trigger -->
+          <button id="quickSosBtn" class="sos-btn">
+            <i class="fa-solid fa-bell"></i>
+            <span>SOS</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Sections (SPA Pages) -->
+      <main class="page-container">
+        
+        <!-- 1. EXECUTIVE OVERVIEW (HOME) -->
+        <section id="page-home" class="page-section active">
+          <div class="dashboard-grid">
+            <!-- Left Side: Live Feed Preview and Twin Stats -->
+            <div class="col-main">
+              <!-- Safety Status Banner -->
+              <div class="banner-card glow-green" id="systemBanner">
+                <div class="banner-icon">
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="banner-content">
+                  <h3>All Operations Standard & Compliant</h3>
+                  <p>Artificial Intelligence safety copilot is analyzing 6 live camera feeds, 120 IoT sensors, and worker wearables. No immediate actions required.</p>
+                </div>
+                <div class="banner-badge font-orbitron">
+                  AI SECURE
+                </div>
+              </div>
+
+              <!-- Main Grid Cards -->
+              <div class="grid-2col">
+                <!-- CCTV Snippet -->
+                <div class="card glass-card">
+                  <div class="card-header">
+                    <h3><i class="fa-solid fa-circle text-danger blink"></i> Live Camera Monitoring</h3>
+                    <button class="card-header-action" onclick="switchTab('cctv')">View Camera Hub</button>
+                  </div>
+                  <div class="cctv-mini-preview">
+                    <canvas id="miniCctvCanvas" width="360" height="200"></canvas>
+                    <div class="cctv-overlay-info">
+                      <span class="feed-location"><i class="fa-solid fa-video"></i> Loading Dock (Cam 3)</span>
+                      <span class="ai-confidence"><i class="fa-solid fa-brain"></i> PPE DETECTOR ACTIVE</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Digital Twin Snippet -->
+                <div class="card glass-card">
+                  <div class="card-header">
+                    <h3><i class="fa-solid fa-cubes"></i> Zone Risk Map</h3>
+                    <button class="card-header-action" onclick="switchTab('twin')">Launch Digital Twin</button>
+                  </div>
+                  <div class="twin-mini-preview">
+                    <canvas id="miniTwinCanvas" width="360" height="200"></canvas>
+                    <div class="twin-overlay-info">
+                      <span>Click to view layout hot-spots</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Analytics Graph Card -->
+              <div class="card glass-card mt-20">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-chart-area"></i> Zero-Harm Trend & AI Recommendations</h3>
+                  <div class="card-header-selectors">
+                    <span class="badge active">7 Days</span>
+                    <span class="badge">30 Days</span>
+                  </div>
+                </div>
+                <div class="trend-section">
+                  <div class="chart-container">
+                    <canvas id="homeTrendChart" height="180"></canvas>
+                  </div>
+                  <div class="recommendations-split">
+                    <h4><i class="fa-solid fa-wand-magic-sparkles text-purple"></i> Predictive Safety Copilot Insights</h4>
+                    <div id="aiHomeRecommendations" class="ai-recommendations-list">
+                      <!-- Dynamically filled -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Alerts, IoT Panel, Chat Quick Box -->
+            <div class="col-sidebar">
+              <!-- Live Alerts Box -->
+              <div class="card glass-card border-danger-glow mb-20">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-triangle-exclamation text-warning"></i> Safety Alerts Feed</h3>
+                  <span class="badge-danger font-orbitron" id="alertsCountBadge">2 Active</span>
+                </div>
+                <div class="alerts-feed" id="homeAlertsList">
+                  <!-- JS generated -->
+                </div>
+              </div>
+
+              <!-- Live Sensor Mini Matrix -->
+              <div class="card glass-card mb-20">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-microchip"></i> Live IoT Environment</h3>
+                  <button class="card-header-action" onclick="switchTab('iot')">Detailed Sensors</button>
+                </div>
+                <div class="mini-sensors-grid">
+                  <div class="mini-sensor-item">
+                    <span class="label">Toxic Gas</span>
+                    <span class="value text-success font-orbitron" id="miniGasValue">0.02 ppm</span>
+                  </div>
+                  <div class="mini-sensor-item">
+                    <span class="label">Avg Temp</span>
+                    <span class="value text-warning font-orbitron" id="miniTempVal">26.8 °C</span>
+                  </div>
+                  <div class="mini-sensor-item">
+                    <span class="label">Machinery Vib</span>
+                    <span class="value text-success font-orbitron" id="miniVibVal">1.2 G</span>
+                  </div>
+                  <div class="mini-sensor-item">
+                    <span class="label">Noise Threshold</span>
+                    <span class="value text-success font-orbitron" id="miniNoiseVal">72 dBA</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Safety Copilot Chat -->
+              <div class="card glass-card chat-mini-card">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-robot text-purple"></i> Ask Safety Copilot</h3>
+                </div>
+                <div class="chat-mini-body">
+                  <p class="bot-msg">"Hello! Ask me about PPE policies, emergency exits, or standard procedures."</p>
+                </div>
+                <div class="chat-mini-input-group">
+                  <input type="text" id="miniChatInput" placeholder="Type safety query..." class="form-input">
+                  <button id="miniChatSend" class="btn btn-purple"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE CCTV MONITORING -->
+        <section id="page-cctv" class="page-section">
+          <div class="cctv-layout">
+            <div class="cctv-feed-section card glass-card">
+              <div class="feed-controls">
+                <div class="feed-selector">
+                  <label for="cameraFeedSelect">Active Camera Feed:</label>
+                  <select id="cameraFeedSelect" class="form-input text-white select-custom">
+                    <option value="boiler">Zone 1: Boiler & Generator Room</option>
+                    <option value="assembly">Zone 2: Main Assembly Line A</option>
+                    <option value="chemical">Zone 3: Toxic Chemical Vault</option>
+                    <option value="loading">Zone 4: Cargo Loading Bay</option>
+                  </select>
+                </div>
+                <div class="feed-status font-orbitron">
+                  <span class="badge-success live-tag"><span class="dot blink"></span> LIVE FEED</span>
+                  <span class="badge-purple"><i class="fa-solid fa-bolt"></i> AI EVALUATION ACTIVE</span>
+                </div>
+              </div>
+
+              <div class="cctv-monitor-wrapper">
+                <canvas id="cctvCanvas" width="800" height="450"></canvas>
+                <div class="cctv-scanline"></div>
+                <div class="cctv-crosshair"></div>
+                <div id="cctvAlertFlash" class="cctv-alert-flash hidden">
+                  <h2>⚠️ WARNING: PPE COMPLIANCE BREACH DETECTED ⚠️</h2>
+                </div>
+              </div>
+
+              <div class="cctv-analytics-options">
+                <div class="checkbox-group">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="togglePpeDetection" checked>
+                    <span class="checkmark"></span>
+                    Show PPE Compliance Bounding Boxes (Helmets, Vests, Gloves)
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="toggleHazardDetection" checked>
+                    <span class="checkmark"></span>
+                    Show Environmental Hazard Outlines (Smoke, Fire, Spills, Gas)
+                  </label>
+                </div>
+                
+                <div class="mock-simulation-controls">
+                  <span class="title">Trigger Simulation Scenario:</span>
+                  <button class="btn btn-sm btn-danger" onclick="triggerSimulationScenario('fire')"><i class="fa-solid fa-fire"></i> Simulate Fire/Smoke</button>
+                  <button class="btn btn-sm btn-warning" onclick="triggerSimulationScenario('no-ppe')"><i class="fa-solid fa-hard-hat"></i> PPE Violation</button>
+                  <button class="btn btn-sm btn-info" onclick="triggerSimulationScenario('chemical-spill')"><i class="fa-solid fa-droplet"></i> Acid Spill</button>
+                  <button class="btn btn-sm btn-success" onclick="triggerSimulationScenario('normal')"><i class="fa-solid fa-check"></i> Standard Operations</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CCTV Event Logs -->
+            <div class="cctv-log-section card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-list-check"></i> AI Event Logs (Live)</h3>
+                <button class="btn btn-sm btn-outline-danger" id="clearCctvLogs">Clear Logs</button>
+              </div>
+              <div class="cctv-event-logs" id="cctvLogsList">
+                <!-- Javascript populated -->
+              </div>
+              <div class="ppe-checklist-status mt-20">
+                <h4>PPE Compliance Checklist (Current Frame)</h4>
+                <ul class="ppe-check-list">
+                  <li><i id="ppe-helmet" class="fa-solid fa-circle-check text-success"></i> Helmets (Hard Hats)</li>
+                  <li><i id="ppe-vest" class="fa-solid fa-circle-check text-success"></i> Safety High-Vis Vests</li>
+                  <li><i id="ppe-gloves" class="fa-solid fa-circle-check text-success"></i> Heavy-Duty Gloves</li>
+                  <li><i id="ppe-goggles" class="fa-solid fa-circle-xmark text-danger"></i> Protective Goggles</li>
+                  <li><i id="ppe-shoes" class="fa-solid fa-circle-check text-success"></i> Steel-Toe Boots</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. FACTORY DIGITAL TWIN -->
+        <section id="page-twin" class="page-section">
+          <div class="digital-twin-layout">
+            <div class="twin-viewport card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-cubes"></i> Interactive Factory floor Digital Twin</h3>
+                <div class="twin-legend">
+                  <span class="legend-item"><span class="legend-dot bg-success"></span> Safe</span>
+                  <span class="legend-item"><span class="legend-dot bg-warning"></span> Elevated Risk</span>
+                  <span class="legend-item"><span class="legend-dot bg-danger"></span> Breach/Critical</span>
+                </div>
+              </div>
+              <p class="section-desc">Interactive 2D schematic of your factory floor. Click on a zone to inspect safety status, worker locations, IoT feeds, and geofencing.</p>
+              
+              <div class="canvas-twin-wrapper">
+                <canvas id="digitalTwinCanvas" width="750" height="420"></canvas>
+              </div>
+            </div>
+
+            <!-- Inspect Panel -->
+            <div class="twin-inspector card glass-card">
+              <div id="inspectorEmptyState" class="inspector-empty">
+                <i class="fa-solid fa-computer-mouse"></i>
+                <p>Click on any Zone in the factory layout to view real-time data inspection</p>
+              </div>
+
+              <div id="inspectorDetails" class="inspector-details hidden">
+                <div class="inspector-header">
+                  <h3 id="inspectZoneName">Zone 1: Boiler Room</h3>
+                  <span id="inspectZoneRiskBadge" class="threat-badge bg-success-glow">SAFE</span>
+                </div>
+
+                <div class="inspect-group">
+                  <label>Risk Index Score:</label>
+                  <div class="score-display">
+                    <span id="inspectRiskScore" class="font-orbitron text-success">12 / 100</span>
+                    <span class="text-muted">(Low Risk)</span>
+                  </div>
+                </div>
+
+                <div class="inspect-group">
+                  <label>Workers in Area:</label>
+                  <div id="inspectWorkerList" class="badge-list">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <div class="inspect-group">
+                  <label>Zone Environmental Readings:</label>
+                  <div class="zone-telemetry-grid">
+                    <div class="zone-telemetry-item">
+                      <span>Temp</span>
+                      <span id="inspectTemp" class="font-orbitron font-semibold">24.5 °C</span>
+                    </div>
+                    <div class="zone-telemetry-item">
+                      <span>Gas (CO2)</span>
+                      <span id="inspectGas" class="font-orbitron font-semibold">0.01 %</span>
+                    </div>
+                    <div class="zone-telemetry-item">
+                      <span>Vibration</span>
+                      <span id="inspectVibration" class="font-orbitron font-semibold">0.8 G</span>
+                    </div>
+                    <div class="zone-telemetry-item">
+                      <span>Noise Level</span>
+                      <span id="inspectNoise" class="font-orbitron font-semibold">68 dBA</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="inspect-group">
+                  <label>Geofence Security Status:</label>
+                  <div class="geofence-status-box" id="inspectGeofenceStatus">
+                    <i class="fa-solid fa-lock text-success"></i> Fully Restricted to Certified Personnel
+                  </div>
+                </div>
+
+                <div class="inspect-actions mt-20">
+                  <button id="inspectEvacuateBtn" class="btn btn-danger w-full mb-10"><i class="fa-solid fa-person-running"></i> Trigger Local Evacuation</button>
+                  <button id="inspectSimulateSensorFault" class="btn btn-warning w-full"><i class="fa-solid fa-plug-circle-exclamation"></i> Simulate Sensor Breach</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. IoT SENSOR MATRIX -->
+        <section id="page-iot" class="page-section">
+          <p class="section-desc">Real-time telemetry streaming from machinery and ambient sensor grids across all 4 sectors.</p>
+          
+          <div class="iot-main-grid">
+            <!-- Gas Sensor Panel -->
+            <div class="card glass-card sensor-panel">
+              <div class="sensor-header">
+                <div class="sensor-title">
+                  <i class="fa-solid fa-wind text-info"></i>
+                  <div>
+                    <h3>Gas Levels (CO / Methane / H2S)</h3>
+                    <p>Detecting toxic chemical leakage & explosion risk</p>
+                  </div>
+                </div>
+                <span class="sensor-status text-success"><i class="fa-solid fa-circle"></i> ONLINE</span>
+              </div>
+              <div class="sensor-telemetry">
+                <div class="gauge-display">
+                  <div class="gauge-value font-orbitron text-success" id="gasMainVal">0.02<span class="unit">ppm</span></div>
+                  <div class="gauge-label">Toxic Index</div>
+                </div>
+                <div class="sparkline-box">
+                  <canvas id="gasSparkline" height="80"></canvas>
+                </div>
+              </div>
+              <div class="sensor-footer">
+                <span>Threshold: <b>0.50 ppm</b></span>
+                <span>Average: 0.03 ppm</span>
+              </div>
+            </div>
+
+            <!-- Temperature Panel -->
+            <div class="card glass-card sensor-panel">
+              <div class="sensor-header">
+                <div class="sensor-title">
+                  <i class="fa-solid fa-temperature-half text-warning"></i>
+                  <div>
+                    <h3>Ambient Temperature</h3>
+                    <p>Boiler, furnace and ambient heat stress monitor</p>
+                  </div>
+                </div>
+                <span class="sensor-status text-success"><i class="fa-solid fa-circle"></i> ONLINE</span>
+              </div>
+              <div class="sensor-telemetry">
+                <div class="gauge-display">
+                  <div class="gauge-value font-orbitron text-warning" id="tempMainVal">26.8<span class="unit">°C</span></div>
+                  <div class="gauge-label">Boiler Core</div>
+                </div>
+                <div class="sparkline-box">
+                  <canvas id="tempSparkline" height="80"></canvas>
+                </div>
+              </div>
+              <div class="sensor-footer">
+                <span>Critical limit: <b>45.0 °C</b></span>
+                <span>Average: 27.2 °C</span>
+              </div>
+            </div>
+
+            <!-- Vibration Panel (Machinery Health) -->
+            <div class="card glass-card sensor-panel">
+              <div class="sensor-header">
+                <div class="sensor-title">
+                  <i class="fa-solid fa-chart-line-up text-danger"></i>
+                  <div>
+                    <h3>Machinery Vibration (G)</h3>
+                    <p>Mechanical stress, wobble & structural failure prevention</p>
+                  </div>
+                </div>
+                <span class="sensor-status text-success"><i class="fa-solid fa-circle"></i> ONLINE</span>
+              </div>
+              <div class="sensor-telemetry">
+                <div class="gauge-display">
+                  <div class="gauge-value font-orbitron text-success" id="vibMainVal">1.2<span class="unit">G</span></div>
+                  <div class="gauge-label">Assembly Belt</div>
+                </div>
+                <div class="sparkline-box">
+                  <canvas id="vibSparkline" height="80"></canvas>
+                </div>
+              </div>
+              <div class="sensor-footer">
+                <span>Critical limit: <b>3.5 G</b></span>
+                <span>Average: 1.1 G</span>
+              </div>
+            </div>
+
+            <!-- Noise & Decibels -->
+            <div class="card glass-card sensor-panel">
+              <div class="sensor-header">
+                <div class="sensor-title">
+                  <i class="fa-solid fa-volume-high text-success"></i>
+                  <div>
+                    <h3>Noise Levels (Decibels)</h3>
+                    <p>Protecting worker hearing compliance and acoustic stress</p>
+                  </div>
+                </div>
+                <span class="sensor-status text-success"><i class="fa-solid fa-circle"></i> ONLINE</span>
+              </div>
+              <div class="sensor-telemetry">
+                <div class="gauge-display">
+                  <div class="gauge-value font-orbitron text-success" id="noiseMainVal">72<span class="unit">dBA</span></div>
+                  <div class="gauge-label">Industrial Ambient</div>
+                </div>
+                <div class="sparkline-box">
+                  <canvas id="noiseSparkline" height="80"></canvas>
+                </div>
+              </div>
+              <div class="sensor-footer">
+                <span>OSHA 8h Limit: <b>85 dBA</b></span>
+                <span>Average: 71 dBA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sensor Layout Map link -->
+          <div class="card glass-card mt-20">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-sliders"></i> Sensor Simulation Control Center</h3>
+            </div>
+            <div class="sensor-simulator-bar">
+              <div class="sim-slider-group">
+                <label for="sliderGas">Gas (CO2/Methane):</label>
+                <input type="range" id="sliderGas" min="0" max="1" step="0.01" value="0.02" class="slider-custom">
+                <span id="sliderGasVal" class="font-orbitron font-semibold">0.02 ppm</span>
+              </div>
+              <div class="sim-slider-group">
+                <label for="sliderTemp">Temperature (°C):</label>
+                <input type="range" id="sliderTemp" min="15" max="60" step="0.5" value="26.8" class="slider-custom">
+                <span id="sliderTempVal" class="font-orbitron font-semibold">26.8 °C</span>
+              </div>
+              <div class="sim-slider-group">
+                <label for="sliderVib">Vibration (G):</label>
+                <input type="range" id="sliderVib" min="0" max="5" step="0.1" value="1.2" class="slider-custom">
+                <span id="sliderVibVal" class="font-orbitron font-semibold">1.2 G</span>
+              </div>
+              <div class="sim-slider-group">
+                <label for="sliderNoise">Noise (dBA):</label>
+                <input type="range" id="sliderNoise" min="50" max="110" step="1" value="72" class="slider-custom">
+                <span id="sliderNoiseVal" class="font-orbitron font-semibold">72 dBA</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. WORKER HEALTH MONITORING -->
+        <section id="page-wearables" class="page-section">
+          <p class="section-desc">Monitoring physiological metrics from smart bands to prevent heat exhaustion, fatigue, and cardiac distress.</p>
+          
+          <div class="wearables-layout">
+            <div class="wearables-table-card card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-users"></i> Active Workforce Wearable Registry</h3>
+                <span class="badge active">Live Tracking</span>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Worker ID</th>
+                      <th>Worker Name</th>
+                      <th>Zone Position</th>
+                      <th>Heart Rate</th>
+                      <th>Core Temp</th>
+                      <th>Fatigue Index</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="workerWearableBody">
+                    <!-- Javascript generated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Selected Worker Inspector Details -->
+            <div class="worker-detail-panel card glass-card" id="workerInspectPanel">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-heart-pulse"></i> Vital Sign Analysis</h3>
+              </div>
+              <div id="workerSelectInstructions" class="inspector-empty">
+                <i class="fa-solid fa-fingerprint"></i>
+                <p>Select a worker from the registry to stream localized physiological metrics</p>
+              </div>
+              <div id="workerVitalsDisplay" class="hidden">
+                <div class="worker-bio">
+                  <div class="worker-bio-avatar" id="wBioAvatar">JD</div>
+                  <div class="worker-bio-desc">
+                    <h3 id="wBioName">John Doe</h3>
+                    <span id="wBioRole">Heavy Machinery Specialist</span>
+                  </div>
+                </div>
+                <div class="worker-stats-matrix">
+                  <div class="vital-badge-box">
+                    <i class="fa-solid fa-heartbeat text-danger"></i>
+                    <div>
+                      <span>Heart Rate</span>
+                      <strong id="wBioHr" class="font-orbitron">82 BPM</strong>
+                    </div>
+                  </div>
+                  <div class="vital-badge-box">
+                    <i class="fa-solid fa-temperature-high text-warning"></i>
+                    <div>
+                      <span>Body Temp</span>
+                      <strong id="wBioTemp" class="font-orbitron">37.1 °C</strong>
+                    </div>
+                  </div>
+                  <div class="vital-badge-box">
+                    <i class="fa-solid fa-battery-half text-info"></i>
+                    <div>
+                      <span>Fatigue Level</span>
+                      <strong id="wBioFatigue" class="font-orbitron">24%</strong>
+                    </div>
+                  </div>
+                  <div class="vital-badge-box">
+                    <i class="fa-solid fa-sun text-warning"></i>
+                    <div>
+                      <span>Heat Stress</span>
+                      <strong id="wBioHeat" class="font-orbitron">Normal</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="haptic-alert-sender mt-20">
+                  <h4>Send Direct Safety Instruction to Smart Band</h4>
+                  <p class="text-xs text-muted mb-10">Will trigger a wrist vibration and display a text command on the worker's wearable device.</p>
+                  <div class="btn-group-row">
+                    <button class="btn btn-sm btn-outline-warning" onclick="sendHapticAlert('Take a Hydration Break')">Hydration Break</button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="sendHapticAlert('PPE Check - Vest/Goggles')">PPE Check</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="sendHapticAlert('EVACUATE AREA IMMEDIATELY')">Evacuate Area</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INCIDENT REPORTING & MANAGEMENT -->
+        <section id="page-incident" class="page-section">
+          <div class="incident-layout">
+            <!-- Report Form -->
+            <div class="incident-form-card card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-file-pen"></i> Log New Hazard, Near-Miss or Accident</h3>
+              </div>
+              <form id="incidentForm" class="cyber-form" onsubmit="event.preventDefault(); submitIncidentReport();">
+                <div class="form-row">
+                  <div class="form-group col-6">
+                    <label for="incType">Incident Type:</label>
+                    <select id="incType" class="form-input text-white select-custom" required>
+                      <option value="Near-Miss">Near-Miss (Potential Accident)</option>
+                      <option value="Hazard">Hazard (Unsafe Condition)</option>
+                      <option value="Accident">Accident (Injury/Damage)</option>
+                      <option value="Unsafe-Act">Unsafe Act (Violation of Rules)</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-6">
+                    <label for="incLocation">Location / Zone:</label>
+                    <select id="incLocation" class="form-input text-white select-custom" required>
+                      <option value="Boiler Room">Boiler & Generator Room</option>
+                      <option value="Assembly Line A">Assembly Line A</option>
+                      <option value="Chemical Vault">Chemical Vault</option>
+                      <option value="Loading Dock">Cargo Loading Bay</option>
+                      <option value="Offsite/Yard">Exterior Yard / Parking Lot</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="incReporter">Reporter Name / ID:</label>
+                  <input type="text" id="incReporter" class="form-input text-white" placeholder="e.g. Inspector Rajit / Supervisor" required>
+                </div>
+
+                <div class="form-group">
+                  <div class="voice-input-label-container">
+                    <label for="incDesc">Description of Event:</label>
+                    <button type="button" id="voiceRecordBtn" class="btn btn-sm btn-purple-glow">
+                      <i class="fa-solid fa-microphone"></i> Dictate (Speech-to-Text)
+                    </button>
+                  </div>
+                  <textarea id="incDesc" rows="4" class="form-input text-white" placeholder="Describe the safety hazard, injured parties, actions taken, or dangerous behaviors... (Or use the Dictate button to speak)" required></textarea>
+                  <p id="voiceStatus" class="voice-status-text hidden">Listening for voice... Speak clearly.</p>
+                </div>
+
+                <div class="form-group">
+                  <label>Evidence Upload (Images/Videos):</label>
+                  <div class="file-drop-zone" id="fileDropZone">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>Drag & drop evidence photos/video files, or <span class="browse-link">browse files</span></p>
+                    <input type="file" id="fileInput" accept="image/*,video/*" multiple class="hidden">
+                    <div id="fileUploadPreviews" class="file-previews-container"></div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-success-neon w-full"><i class="fa-solid fa-paper-plane"></i> File Formal AI Safety Report</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Incident Log -->
+            <div class="incident-log-card card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-folder-open"></i> Operational Safety Log</h3>
+                <span class="badge" id="reportCountBadge">4 Total Records</span>
+              </div>
+              <div class="filter-bar">
+                <span class="active">All</span>
+                <span>Accidents</span>
+                <span>Hazards</span>
+                <span>Near-Misses</span>
+              </div>
+              <div class="reports-list-container" id="reportsList">
+                <!-- Javascript populated -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. AI SAFETY ASSISTANT CHATBOT -->
+        <section id="page-copilot" class="page-section">
+          <div class="copilot-layout card glass-card">
+            <!-- Sidebar with Quick Prompts -->
+            <div class="copilot-sidebar">
+              <h3><i class="fa-solid fa-lightbulb"></i> Quick Safety Prompts</h3>
+              <ul class="quick-prompts-list">
+                <li onclick="sendPresetChat('What is the emergency protocol for a gas leak in the Chemical Vault?')">Gas Leak Evacuation</li>
+                <li onclick="sendPresetChat('Explain OSHA helmet and PPE guidelines')">OSHA PPE Policy</li>
+                <li onclick="sendPresetChat('Check critical threshold for machine vibration')">Vibration thresholds</li>
+                <li onclick="sendPresetChat('How is the Zero-Harm Index calculated?')">Zero-Harm formulation</li>
+                <li onclick="sendPresetChat('Generate a safety inspection checklist for the Boiler Room')">Boiler Checklist</li>
+              </ul>
+              
+              <div class="copilot-config mt-20">
+                <label for="copilotLanguage"><i class="fa-solid fa-language"></i> Language Translator:</label>
+                <select id="copilotLanguage" class="form-input text-white select-custom">
+                  <option value="en">English (Default)</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="es">Español (Spanish)</option>
+                  <option value="de">Deutsch (German)</option>
+                </select>
+                
+                <label class="checkbox-container mt-10">
+                  <input type="checkbox" id="toggleTts" checked>
+                  <span class="checkmark"></span>
+                  AI Read-Aloud Voice (TTS)
+                </label>
+              </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="copilot-chat-window">
+              <div class="chat-header">
+                <div class="bot-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="bot-status">
+                  <h3>Safety Copilot AI</h3>
+                  <span><span class="dot blink bg-success"></span> Online & Analyzing Plant Status</span>
+                </div>
+              </div>
+              
+              <div class="chat-messages" id="copilotChatMessages">
+                <!-- Messages -->
+                <div class="chat-bubble bot">
+                  <div class="bubble-content">
+                    <p>Hello! I am your <b>Safety Copilot AI</b>. I'm connected to the factory's real-time IoT matrix, CCTV cameras, and worker wearable telemetry.</p>
+                    <p>How can I assist you with safety protocols, incident procedures, or OSHA compliance guidelines today?</p>
+                  </div>
+                  <span class="time">Just now</span>
+                </div>
+              </div>
+
+              <div class="chat-input-bar">
+                <input type="text" id="chatInputText" placeholder="Ask Safety Copilot... (e.g. 'Boiler Room risk status')" class="form-input">
+                <button id="chatSendBtn" class="btn btn-purple"><i class="fa-solid fa-paper-plane"></i> Send</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. RISK ANALYTICS & REPORTS -->
+        <section id="page-analytics" class="page-section">
+          <p class="section-desc">AI safety scoring indices, accident trend analytics, and compliance audits for executive reporting.</p>
+          
+          <div class="analytics-layout">
+            <!-- Row 1: KPI Stats -->
+            <div class="analytics-kpis-grid">
+              <div class="card glass-card kpi-box">
+                <span class="label">Monthly Safe Days</span>
+                <span class="value font-orbitron text-success">22 / 22</span>
+                <span class="subtext">Zero lost-time incidents</span>
+              </div>
+              <div class="card glass-card kpi-box">
+                <span class="label">PPE Compliance Rate</span>
+                <span class="value font-orbitron text-success">98.1%</span>
+                <span class="subtext">Based on 14,200 CCTV scans</span>
+              </div>
+              <div class="card glass-card kpi-box">
+                <span class="label">Resolved Near-Misses</span>
+                <span class="value font-orbitron text-warning">94.4%</span>
+                <span class="subtext">17 of 18 issues resolved</span>
+              </div>
+              <div class="card glass-card kpi-box">
+                <span class="label">Overall Risk Multiplier</span>
+                <span class="value font-orbitron text-success">0.14</span>
+                <span class="subtext">Low danger factor</span>
+              </div>
+            </div>
+
+            <!-- Row 2: Deep Dive Analytics Charts -->
+            <div class="analytics-charts-grid mt-20">
+              <div class="card glass-card">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-chart-line"></i> Safety Index Trend Analysis</h3>
+                </div>
+                <div class="chart-box-large">
+                  <canvas id="largeTrendChart" height="240"></canvas>
+                </div>
+              </div>
+
+              <div class="card glass-card">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-chart-pie"></i> Incident Categorization (YTD)</h3>
+                </div>
+                <div class="chart-box-large flex-center">
+                  <canvas id="categoryPieChart" width="280" height="240"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Department safety Scores and PDF generator -->
+            <div class="card glass-card mt-20">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-award"></i> Department Safety Score Rankings</h3>
+                <button class="btn btn-success-neon" id="exportReportBtn"><i class="fa-solid fa-file-pdf"></i> Generate Executive Safety Report</button>
+              </div>
+              <div class="table-responsive mt-10">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Department Name</th>
+                      <th>Zero-Harm Safety Index</th>
+                      <th>Last Inspection Date</th>
+                      <th>Hazard Reports</th>
+                      <th>Compliance Rating</th>
+                      <th>Risk Trend</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>Boiler & Power Generation</b></td>
+                      <td><span class="font-orbitron font-semibold text-warning">94.2%</span></td>
+                      <td>2026-06-20</td>
+                      <td>4 Filed</td>
+                      <td><span class="badge-warning">ELEVATED</span></td>
+                      <td><i class="fa-solid fa-arrow-trend-down text-warning"></i> Down 1.2%</td>
+                    </tr>
+                    <tr>
+                      <td><b>Main Assembly Plant A</b></td>
+                      <td><span class="font-orbitron font-semibold text-success">99.1%</span></td>
+                      <td>2026-06-22</td>
+                      <td>1 Filed</td>
+                      <td><span class="badge-success">EXCELLENT</span></td>
+                      <td><i class="fa-solid fa-arrow-trend-up text-success"></i> Up 0.4%</td>
+                    </tr>
+                    <tr>
+                      <td><b>Chemical Storage Vault</b></td>
+                      <td><span class="font-orbitron font-semibold text-success">96.8%</span></td>
+                      <td>2026-06-18</td>
+                      <td>2 Filed</td>
+                      <td><span class="badge-success">GOOD</span></td>
+                      <td><i class="fa-solid fa-arrows-left-right text-info"></i> Stable</td>
+                    </tr>
+                    <tr>
+                      <td><b>Logistics & Loading Dock</b></td>
+                      <td><span class="font-orbitron font-semibold text-success">98.5%</span></td>
+                      <td>2026-06-21</td>
+                      <td>0 Filed</td>
+                      <td><span class="badge-success">EXCELLENT</span></td>
+                      <td><i class="fa-solid fa-arrow-trend-up text-success"></i> Up 0.8%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. SAFETY TRAINING PORTAL -->
+        <section id="page-training" class="page-section">
+          <p class="section-desc">Interactive worker certification portal. Train staff, test safety knowledge, and automatically issue smart compliance badges.</p>
+          
+          <div class="training-layout">
+            <!-- Training Courses list -->
+            <div class="training-courses card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-book-open"></i> Safety E-Learning Modules</h3>
+              </div>
+              <div class="courses-grid">
+                <div class="course-card active" onclick="selectCourse(1)">
+                  <div class="course-icon"><i class="fa-solid fa-hard-hat"></i></div>
+                  <div class="course-info">
+                    <h4>PPE Essentials & Compliance</h4>
+                    <p>Learn rules on helmets, high-vis vests, steel boots, and acoustic goggles.</p>
+                    <span class="course-meta">5 Modules • 10 min quiz</span>
+                  </div>
+                </div>
+                <div class="course-card" onclick="selectCourse(2)">
+                  <div class="course-icon"><i class="fa-solid fa-fire-extinguisher"></i></div>
+                  <div class="course-info">
+                    <h4>Emergency Fire & Gas Protocols</h4>
+                    <p>Crucial instructions for evacuation, gas alarm response, and SOS signaling.</p>
+                    <span class="course-meta">6 Modules • 15 min quiz</span>
+                  </div>
+                </div>
+                <div class="course-card" onclick="selectCourse(3)">
+                  <div class="course-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                  <div class="course-info">
+                    <h4>Hazard Communication (HAZCOM)</h4>
+                    <p>Understanding toxic chemical labelling, corrosive warning symbols, and spill mitigations.</p>
+                    <span class="course-meta">4 Modules • 8 min quiz</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quiz Engine -->
+            <div class="training-quiz card glass-card" id="quizContainer">
+              <div class="card-header">
+                <h3 id="quizTitle"><i class="fa-solid fa-list-check"></i> Course Quiz: PPE Essentials</h3>
+                <span class="badge active" id="quizStepText">Question 1 of 5</span>
+              </div>
+              
+              <div class="quiz-body" id="quizBody">
+                <h4 id="questionText">Which of the following is REQUIRED before entering Area C (Toxic Chemical storage)?</h4>
+                <div class="quiz-options" id="quizOptionsContainer">
+                  <!-- JS generated options -->
+                </div>
+              </div>
+              
+              <div class="quiz-footer">
+                <button class="btn btn-outline" id="prevQuestionBtn" disabled>Back</button>
+                <button class="btn btn-success-neon" id="nextQuestionBtn">Next Question</button>
+              </div>
+            </div>
+
+            <!-- Certificate Result Panel -->
+            <div class="training-quiz card glass-card hidden" id="certificateContainer">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-award text-success"></i> Training Certificate Unlocked</h3>
+              </div>
+              <div class="certificate-body">
+                <p>Congratulations! You have scored 100% and verified your compliance. Click below to generate your download badge.</p>
+                
+                <div class="cert-canvas-wrapper">
+                  <canvas id="certCanvas" width="500" height="300"></canvas>
+                </div>
+
+                <div class="cert-name-input-row">
+                  <input type="text" id="certUserName" class="form-input text-white" placeholder="Enter Full Name for Certificate" value="Rajit Inspector">
+                  <button class="btn btn-success-neon" onclick="drawCertificate()"><i class="fa-solid fa-sync"></i> Update Certificate</button>
+                </div>
+                <button class="btn btn-purple-glow mt-10 w-full" onclick="downloadCertificate()"><i class="fa-solid fa-download"></i> Save Smart Safety Badge (PNG)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. EMERGENCY HUB -->
+        <section id="page-emergency" class="page-section">
+          <div class="emergency-layout">
+            <!-- SOS Trigger Panel -->
+            <div class="emergency-trigger-card card glass-card border-danger-glow flex-center text-center">
+              <div class="emergency-alarm-icon">
+                <i class="fa-solid fa-triangle-exclamation text-danger pulse"></i>
+              </div>
+              <h2>SMART EMERGENCY SOS BEACON</h2>
+              <p class="text-muted mt-10 mb-20 max-w-500">Activating SOS triggers a plant-wide siren, broadcasts alerts to security wearables, maps optimal evacuation pathways, and contacts municipal emergency responses.</p>
+              
+              <div class="sos-action-bar">
+                <button id="sosActionBtn" class="big-sos-button">
+                  <span>SOS</span>
+                  <p>HOLD TO ACTIVATE</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Evacuation Guide -->
+            <div class="emergency-guide-card card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-map-location-dot"></i> Live Evacuation Map</h3>
+                <select id="evacZoneSelect" class="form-input text-white select-custom w-auto">
+                  <option value="boiler">Zone 1: Boiler Room Evac Route</option>
+                  <option value="assembly">Zone 2: Assembly Plant A Route</option>
+                  <option value="chemical">Zone 3: Chemical Vault Route</option>
+                  <option value="loading">Zone 4: Cargo Loading Dock Route</option>
+                </select>
+              </div>
+              <p class="text-xs text-muted mb-10">AI generates optimal exit vectors avoiding toxic gas pools or fire hazards detected dynamically by sensors.</p>
+              
+              <div class="evac-canvas-wrapper">
+                <canvas id="evacuationCanvas" width="450" height="280"></canvas>
+              </div>
+            </div>
+
+            <!-- Emergency contacts & Facilities -->
+            <div class="card glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-hospital"></i> Emergency Contacts & Medical</h3>
+              </div>
+              <div class="medical-contacts-grid">
+                <div class="contact-card">
+                  <h4><i class="fa-solid fa-truck-medical text-danger"></i> Site Medical Office</h4>
+                  <p>Bldg 4 - Ext 9110</p>
+                  <span class="eta text-success"><i class="fa-solid fa-user-doctor"></i> Doctor On Duty</span>
+                </div>
+                <div class="contact-card">
+                  <h4><i class="fa-solid fa-fire text-danger"></i> Local Fire Department</h4>
+                  <p>Municipal Dispatch - 911</p>
+                  <span class="eta"><i class="fa-solid fa-clock"></i> ETA: 6 mins</span>
+                </div>
+                <div class="contact-card">
+                  <h4><i class="fa-solid fa-mask-face text-warning"></i> Hazmat Response Squad</h4>
+                  <p>Sector Response - Ext 4410</p>
+                  <span class="eta text-warning"><i class="fa-solid fa-circle-exclamation"></i> Standby Status</span>
+                </div>
+                <div class="contact-card">
+                  <h4><i class="fa-solid fa-hospital-user text-info"></i> St. Jude General Hospital</h4>
+                  <p>4.2 miles - (555) 019-2831</p>
+                  <span class="eta text-success"><i class="fa-solid fa-route"></i> Route Clear</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
